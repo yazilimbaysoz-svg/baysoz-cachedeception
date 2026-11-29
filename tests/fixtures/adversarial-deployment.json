@@ -1,0 +1,198 @@
+{
+  "attribution": "Baysöz Labs <baysozlabs@proton.me>",
+  "name": "tribunal-unsafe",
+  "cache": {
+    "profile": "cloudflare",
+    "host": "app.example.test",
+    "scheme": "https",
+    "key_parts": [
+      "scheme",
+      "path",
+      "query"
+    ],
+    "ignored_query_params": [
+      "debug",
+      "utm_source"
+    ],
+    "normalization": {
+      "decode_percent_encoding": true,
+      "decode_encoded_separators": false,
+      "resolve_dot_segments": false,
+      "merge_slashes": false,
+      "strip_trailing_slash": false,
+      "case_sensitive_path": true,
+      "parse_semicolon_params": false
+    },
+    "vary_headers": [],
+    "default_ttl_seconds": 600,
+    "cacheable_methods": [
+      "GET",
+      "HEAD"
+    ],
+    "bypass_paths": [],
+    "static_extensions": [
+      ".css",
+      ".jpg",
+      ".js",
+      ".png",
+      ".svg"
+    ],
+    "honor_no_store": false,
+    "store_set_cookie": true,
+    "strip_forwarded_headers": false,
+    "strip_method_override": false,
+    "cache_errors": true,
+    "key_joiner": "|"
+  },
+  "origin_normalization": {
+    "decode_percent_encoding": true,
+    "decode_encoded_separators": true,
+    "resolve_dot_segments": true,
+    "merge_slashes": false,
+    "strip_trailing_slash": false,
+    "case_sensitive_path": true,
+    "parse_semicolon_params": false
+  },
+  "routes": [
+    {
+      "name": "account",
+      "path": "/account/profile",
+      "sensitivity": "private",
+      "auth": "cookie",
+      "max_ttl_seconds": 0,
+      "no_store": true,
+      "emits_set_cookie": true,
+      "response_vary": [
+        "accept-encoding"
+      ],
+      "uses_query_params": [
+        "debug",
+        "view"
+      ],
+      "error_response": false,
+      "ttl_override": null
+    },
+    {
+      "name": "admin",
+      "path": "/admin/reports",
+      "sensitivity": "internal",
+      "auth": "bearer",
+      "max_ttl_seconds": 60,
+      "no_store": false,
+      "emits_set_cookie": false,
+      "response_vary": [],
+      "uses_query_params": [],
+      "error_response": false,
+      "ttl_override": null
+    },
+    {
+      "name": "static",
+      "path": "/static",
+      "sensitivity": "public",
+      "auth": "none",
+      "max_ttl_seconds": 0,
+      "no_store": false,
+      "emits_set_cookie": false,
+      "response_vary": [],
+      "uses_query_params": [],
+      "error_response": false,
+      "ttl_override": null
+    },
+    {
+      "name": "not-found",
+      "path": "/error/not-found",
+      "sensitivity": "public",
+      "auth": "none",
+      "max_ttl_seconds": 0,
+      "no_store": false,
+      "emits_set_cookie": false,
+      "response_vary": [],
+      "uses_query_params": [],
+      "error_response": true,
+      "ttl_override": null
+    }
+  ],
+  "probes": [
+    {
+      "id": "P01",
+      "path": "/account/profile/avatar.png",
+      "query": "",
+      "headers": {
+        "host": "app.example.test",
+        "cookie": "sid=observational",
+        "accept-encoding": "gzip"
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "static suffix over private handler"
+    },
+    {
+      "id": "P02",
+      "path": "/account/profile",
+      "query": "debug=1&utm_source=mail&view=summary&view=full",
+      "headers": {
+        "cookie": "sid=observational",
+        "accept-encoding": "gzip"
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "duplicate and dropped semantic parameters"
+    },
+    {
+      "id": "P03",
+      "path": "/static/..%2faccount/profile",
+      "query": "",
+      "headers": {
+        "host": "APP.EXAMPLE.TEST."
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "encoded dot-segment normalization differential"
+    },
+    {
+      "id": "P04",
+      "path": "/account/profile",
+      "query": "",
+      "headers": {
+        "host": "app.example.test",
+        "x-forwarded-host": "attacker.example.test",
+        "accept-encoding": "gzip"
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "unkeyed forwarded host"
+    },
+    {
+      "id": "P05",
+      "path": "/admin/reports",
+      "query": "",
+      "headers": {
+        "authorization": "Bearer observational"
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "internal route with excessive TTL"
+    },
+    {
+      "id": "P06",
+      "path": "/admin/reports",
+      "query": "_method=OVERRIDE",
+      "headers": {
+        "authorization": "Bearer observational",
+        "x-http-method-override": "POST"
+      },
+      "method": "GET",
+      "actor": "observer",
+      "note": "unkeyed method override"
+    },
+    {
+      "id": "P07",
+      "path": "/error/not-found",
+      "query": "",
+      "headers": {},
+      "method": "GET",
+      "actor": "observer",
+      "note": "cacheable error response"
+    }
+  ]
+}

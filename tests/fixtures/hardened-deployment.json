@@ -1,0 +1,93 @@
+{
+  "attribution": "Baysöz Labs <baysozlabs@proton.me>",
+  "name": "hardened-deployment",
+  "cache": {
+    "profile": "azure-front-door",
+    "host": "app.example.test",
+    "scheme": "https",
+    "key_parts": [
+      "scheme",
+      "host",
+      "path",
+      "query",
+      "header:cookie",
+      "header:authorization",
+      "header:x-forwarded-host"
+    ],
+    "ignored_query_params": [],
+    "normalization": {
+      "decode_percent_encoding": true,
+      "decode_encoded_separators": true,
+      "resolve_dot_segments": true,
+      "merge_slashes": true,
+      "strip_trailing_slash": false,
+      "case_sensitive_path": false,
+      "parse_semicolon_params": true
+    },
+    "vary_headers": [
+      "accept-encoding",
+      "cookie",
+      "authorization",
+      "x-forwarded-host"
+    ],
+    "default_ttl_seconds": 0,
+    "cacheable_methods": [
+      "GET",
+      "HEAD"
+    ],
+    "static_extensions": [],
+    "honor_no_store": true,
+    "store_set_cookie": false,
+    "strip_forwarded_headers": true,
+    "strip_method_override": true,
+    "cache_errors": false
+  },
+  "routes": [
+    {
+      "name": "account",
+      "path": "/account/profile",
+      "sensitivity": "private",
+      "auth": "cookie",
+      "no_store": true,
+      "emits_set_cookie": true,
+      "max_ttl_seconds": 0,
+      "response_vary": [
+        "accept-encoding"
+      ],
+      "uses_query_params": [
+        "view"
+      ]
+    },
+    {
+      "name": "not-found",
+      "path": "/error/not-found",
+      "sensitivity": "public",
+      "auth": "none",
+      "error_response": true
+    }
+  ],
+  "probes": [
+    {
+      "id": "H01",
+      "path": "/account/profile/avatar.png",
+      "query": "view=summary",
+      "headers": {
+        "Host": "app.example.test",
+        "Cookie": "sid=observational",
+        "Accept-Encoding": "gzip"
+      }
+    },
+    {
+      "id": "H02",
+      "path": "/static/..%2faccount/profile",
+      "headers": {
+        "Host": "app.example.test",
+        "X-Forwarded-Host": "edge.example.test"
+      }
+    },
+    {
+      "id": "H03",
+      "path": "/error/not-found"
+    }
+  ]
+}
